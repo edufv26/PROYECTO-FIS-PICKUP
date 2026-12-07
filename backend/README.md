@@ -25,6 +25,36 @@ Todo el sistema corre en **una sola computadora** que funciona como servidor y c
 
 Si la contraseña de PostgreSQL es otra, cámbiala en `src/db.js`.
 
+## Iniciar el proyecto desde Windows
+
+Desde la carpeta raíz del proyecto:
+
+```bat
+iniciar.bat
+```
+
+El script instala dependencias faltantes, comprueba PostgreSQL, inicia la API y abre el panel Flutter en Chrome. Para generar el APK release del panel:
+
+```bat
+iniciar.bat apk
+```
+
+En una instalación nueva, ejecuta primero `iniciar.bat nuevo` para crear la base de datos y cargar datos de prueba. Esta opción elimina cualquier base `tese_pickup` existente, por lo que solicita confirmación explícita.
+
+El archivo se guarda en `dist\TESE-Pickup-Panel.apk` para compartirlo o analizarlo con Android Studio; el proyecto fuente Android está en `web-admin`. Se requiere Android Studio con Android SDK Command-line Tools (latest); `iniciar.bat apk` acepta las licencias de SDK y descarga, si faltan, Android Platform 36, Build Tools 36.0.0 y NDK 28.2.13676358. Para instalarlo en un dispositivo conectado por USB con depuración habilitada:
+
+```bat
+iniciar.bat instalar-apk
+```
+
+Para ejecutar las pruebas, el análisis estático y compilar el panel web:
+
+```bat
+iniciar.bat pruebas
+```
+
+La opción `iniciar.bat nuevo` recrea la base de datos y borra sus datos actuales; exige escribir `BORRAR` antes de proceder.
+
 ## 1. Instalar
 
 ```bash
@@ -80,6 +110,7 @@ Si un celular no se conecta, hay que permitir el puerto 3000 en el Firewall de W
 
 | Método | Ruta | Quién | Body |
 |---|---|---|---|
+| GET | `/health` | Público; comprueba conexión con PostgreSQL | - |
 | POST | `/auth/registro` | Estudiante | `{ nombre, correo, matricula, password }` |
 | POST | `/auth/login` | Todos | `{ correo, password }` |
 | GET | `/auth/perfil` | Con token | - |
@@ -95,6 +126,8 @@ Authorization: Bearer <token>
 ```
 
 El token dura 8 horas. Estados de pedido: `PENDIENTE`, `EN_PREPARACION`, `LISTO`, `ENTREGADO`.
+
+`GET /health` responde `200` cuando la API puede consultar PostgreSQL y `503` cuando la base de datos no está disponible.
 
 ## Cambios a la base de datos de Dev E
 

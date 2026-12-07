@@ -19,6 +19,14 @@ custom:
     noPrependStageInUrl: true
 
 functions:
+  salud:
+    handler: src/health.check
+    events:
+      - http:
+          path: health
+          method: get
+          cors: true
+
   registro:
     handler: src/auth.registro
     events:
