@@ -74,3 +74,19 @@ functions:
           path: cafeterias/{id}/pedidos/{pid}/estado
           method: patch
           cors: true
+
+  crearPedido:
+    handler: src/pedidos.crearPedido
+    events:
+      - http:
+          path: cafeterias/{id}/pedidos
+          method: post
+          cors: true
+
+  verPedido:
+    handler: src/pedidos.verPedido
+    events:
+      - http:
+          path: cafeterias/{id}/pedidos/{pid}
+          method: get
+          cors: true

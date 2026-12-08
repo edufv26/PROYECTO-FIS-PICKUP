@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/pedido.dart';
@@ -16,17 +17,30 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 0;
+  Timer? _pollingTimer;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final cafId = context.read<AuthProvider>().cafeteriaId ?? 'CAF_GRANDE';
-      context.read<CafeteriaProvider>().conectarWebSocket(cafId);
-      context.read<CafeteriaProvider>().cargarDatos(cafId);
+      final provider = context.read<CafeteriaProvider>();
+      provider.conectarWebSocket(cafId);
+      provider.cargarDatos(cafId);
+
+      _pollingTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+        if (!mounted) return;
+        provider.refrescarPedidos(cafId);
+      });
     });
   }
 
+  @override
+  void dispose() {
+    _pollingTimer?.cancel();
+    super.dispose();
+  }
+  
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();

@@ -38,6 +38,20 @@ class CafeteriaProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+Future<void> refrescarPedidos(String cafeteriaId) async {
+    try {
+      final anteriores = _pedidos.length;
+      final nuevos = await _api.fetchPedidosActivos(cafeteriaId);
+      _pedidos = nuevos;
+      if (nuevos.length > anteriores) {
+        _ultimoEventoWs = 'Nuevo pedido recibido en tiempo real';
+      }
+      notifyListeners();
+    } catch (_) {
+      // Mantiene la vista estable si hay un corte momentáneo
+    }
+  }
+
   // --- CONEXIÓN WEBSOCKET (AWS API GATEWAY WEBSOCKET) ---
   void conectarWebSocket(String cafeteriaId) {
     // Cuando el equipo de AWS te dé la URL wss://, descomenta la conexión real:
